@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         QR Tool Pro (Tạo & Quét mã QR)
 // @namespace    https://qr-tool-pro.local/
-// @version      2.1.0
+// @version      2.1.1
 // @description  Tạo và quét mã QR 100% cục bộ (offline) trên mọi trang web: link dài V1-V15, Wi-Fi, vCard, màu & logo, PNG/SVG, dán ảnh Ctrl+V, kéo thả, Webcam, lịch sử và Dark Mode.
 // @author       QR Tool Pro
 // @match        *://*/*
@@ -1100,24 +1100,6 @@
     * { box-sizing: border-box; }
     .hidden { display: none !important; }
 
-    .fab {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      border: none;
-      background: linear-gradient(135deg, #1d4ed8, #06b6d4);
-      color: #ffffff;
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-      box-shadow: 0 6px 18px rgba(29, 78, 216, 0.35);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: transform 0.15s ease;
-    }
-    .fab:hover { transform: scale(1.06); }
-
     .panel-wrap {
       width: 310px;
       background: var(--bg);
@@ -1478,10 +1460,7 @@
 
   panelWrap.append(header, tabsBar, panelGen, panelScan, panelHistory, hiddenCanvas);
 
-  // Nút nổi bật/tắt
-  const fab = el('button', { className: 'fab', type: 'button', title: 'QR Tool Pro (Alt+Q)', text: 'QR' });
-
-  shadow.append(panelWrap, fab);
+  shadow.append(panelWrap);
   document.documentElement.appendChild(host);
 
   // =========================================================================
@@ -1499,12 +1478,6 @@
     contact: tplContact,
     vcard: tplVcard
   };
-
-  function setFabVisibility(visible) {
-    fab.classList.toggle('hidden', !visible);
-    GM_setValue('showFab', visible);
-  }
-  setFabVisibility(GM_getValue('showFab', true));
 
   function openPanel(mode = 'gen', prefillText = null) {
     isOpen = true;
@@ -1533,7 +1506,6 @@
     else openPanel('gen');
   }
 
-  fab.addEventListener('click', togglePanel);
   closeBtn.addEventListener('click', closePanel);
 
   function switchTab(mode) {
@@ -1567,9 +1539,6 @@
   GM_registerMenuCommand('Tạo QR cho chữ đang chọn', () => {
     const sel = window.getSelection ? window.getSelection().toString().trim() : '';
     openPanel('gen', sel || window.location.href);
-  });
-  GM_registerMenuCommand('Hiện / Ẩn nút nổi QR', () => {
-    setFabVisibility(fab.classList.contains('hidden'));
   });
 
   // --- LỊCH SỬ (lưu cô lập trong Tampermonkey GM_storage, không dùng localStorage trang web) ---
