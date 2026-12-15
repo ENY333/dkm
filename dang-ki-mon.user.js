@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ĐĂNG KÍ MÔN
 // @namespace    http://tampermonkey.net/
-// @version      1.2.0
+// @version      1.2.1
 // @description  Tìm nhanh học phần theo danh sách và tự động tích ô chọn ở bảng đăng ký
 // @author       Converted from ĐĂNG KÍ MÔN Extension
 // @match        *://*/*
@@ -13,7 +13,6 @@
   'use strict';
 
   const UI_ID = "__bulk_find_position__";
-  const FAB_ID = UI_ID + "_fab";
   const STYLE_ID = UI_ID + "_style";
   const FRAME_KEY = "__BFP_FRAME__";
 
@@ -24,7 +23,7 @@
   function isIgnored(node) {
     const el = node.parentElement;
     if (!el) return true;
-    if (el.closest(`#${UI_ID}, #${FAB_ID}`)) return true;
+    if (el.closest(`#${UI_ID}`)) return true;
     if (el.closest("script,style,noscript,textarea,input,select,option,button,svg,canvas")) return true;
     return false;
   }
@@ -97,7 +96,6 @@
     } catch {}
   }
 
-  // Dùng window.self !== window.top để tránh lỗi Proxy sandbox của Tampermonkey/Violentmonkey
   if (window.self !== window.top) {
     window.self[FRAME_KEY] = {
       scan: (queries, caseSensitive, wholeWord) => scanFrame(queries, caseSensitive, wholeWord),
@@ -136,14 +134,6 @@
     const style = document.createElement("style");
     style.id = STYLE_ID;
     style.textContent = `
-      #${FAB_ID}{
-        position:fixed;top:14px;right:14px;z-index:2147483646;
-        background:#5b5ff0;color:#fff;border:1px solid rgba(255,255,255,.25);
-        border-radius:999px;padding:7px 14px;font:700 12px/1.2 Arial,sans-serif;
-        box-shadow:0 6px 20px rgba(0,0,0,.35);cursor:pointer;user-select:none;
-        opacity:.88;transition:opacity .15s,transform .15s
-      }
-      #${FAB_ID}:hover{opacity:1;transform:translateY(-1px)}
       #${UI_ID}{
         position:fixed;top:18px;right:18px;z-index:2147483647;
         width:360px;max-width:calc(100vw - 36px);
@@ -187,24 +177,6 @@
     (document.head || document.documentElement).appendChild(style);
   }
 
-  function showFab() {
-    ensureStyles();
-    if (document.getElementById(FAB_ID) || document.getElementById(UI_ID)) return;
-    if (!document.body) return;
-    const fab = el("button", {
-      id: FAB_ID,
-      type: "button",
-      title: "Mở bảng ĐĂNG KÍ MÔN (Alt + M)",
-      textContent: "ĐK Môn"
-    });
-    fab.addEventListener("click", () => openPanel());
-    document.body.appendChild(fab);
-  }
-
-  function hideFab() {
-    document.getElementById(FAB_ID)?.remove();
-  }
-
   function togglePanel() {
     const old = document.getElementById(UI_ID);
     if (old) {
@@ -219,12 +191,10 @@
     if (!document.body) return;
 
     ensureStyles();
-    hideFab();
 
     let allMatches = [];
     let current = -1;
 
-    // Tạo DOM thuần bằng createElement để không bị chặn bởi CSP Trusted Types
     const closeBtn = el("button", { className: "close", type: "button", textContent: "×" });
     const head = el("div", { className: "head" }, [
       el("div", { className: "title", textContent: "ĐĂNG KÍ MÔN" }),
@@ -473,7 +443,6 @@
       }
     }
 
-    // Kéo thả khung panel
     let drag = false, sx = 0, sy = 0, sl = 0, st = 0;
 
     const onMouseDown = (e) => {
@@ -508,7 +477,6 @@
       document.removeEventListener("mouseup", onMouseUp);
       panel.remove();
       delete window.__bfpCleanup;
-      showFab();
     }
     window.__bfpCleanup = cleanup;
 
@@ -520,12 +488,10 @@
     textarea.focus();
   }
 
-  // Đăng ký menu Tampermonkey / Violentmonkey
   if (typeof GM_registerMenuCommand === "function") {
     GM_registerMenuCommand("Mở / Đóng ĐĂNG KÍ MÔN (Alt + M)", togglePanel);
   }
 
-  // Bắt phím tắt Alt + M ở capture phase để tránh bị trang web chặn
   window.addEventListener("keydown", (e) => {
     if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && (e.code === "KeyM" || e.key.toLowerCase() === "m")) {
       e.preventDefault();
@@ -533,11 +499,4 @@
       togglePanel();
     }
   }, true);
-
-  // Hiển thị nút bấm nhanh "ĐK Môn" trên trang để mở bằng chuột dễ dàng
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", showFab);
-  } else {
-    showFab();
-  }
 })();
