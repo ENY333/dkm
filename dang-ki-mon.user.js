@@ -16,6 +16,9 @@
   const STYLE_ID = UI_ID + "_style";
   const FRAME_KEY = "__BFP_FRAME__";
 
+  // Gỡ bỏ nút nổi cũ nếu còn sót lại trên DOM
+  document.getElementById(UI_ID + "_fab")?.remove();
+
   function escapeRegExp(s) {
     return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   }
